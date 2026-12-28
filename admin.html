@@ -1,0 +1,40 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Brutal Legacy Admin</title>
+<style>:root{color-scheme:light dark}body{font:16px/1.6 sans-serif;max-width:30rem;margin:auto;padding:1rem}select,input,button{font:inherit;padding:.6rem;margin:.25rem 0}input{width:100%;box-sizing:border-box}article{border:1px solid #888;border-radius:10px;padding:.8rem;margin:.6rem 0;white-space:pre-line}</style></head><body>
+<h1>অ্যাডমিন প্যানেল</h1>
+<div id="box"><input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password"><button id="go">Log in</button></div>
+<p id="msg"></p>
+<div id="panel" hidden><button id="out">Log out</button>
+<h2>নতুন ম্যাচ</h2><select id="mode"><option>BR Duo</option><option>BR Solo</option><option>BR Squad Survival</option><option>Special Match</option></select><input id="start" type="datetime-local"><button id="add">ম্যাচ যোগ করুন</button>
+<h2>ম্যাচ ও রুম</h2><div id="ml"></div><h2>পেমেন্ট রিকোয়েস্ট</h2><div id="list"></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+const app=firebase.initializeApp(firebaseConfig,"admin");
+const auth=app.auth(),db=app.firestore(),$=id=>document.getElementById(id),el=(t,x)=>{const e=document.createElement(t);e.textContent=x||"";return e};
+let stops=[];const err=e=>$("msg").textContent=e.message;
+auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
+$("go").onclick=()=>auth.signInWithEmailAndPassword($("em").value.trim(),$("pw").value).then(()=>$("pw").value="",()=>$("msg").textContent="ইমেইল বা পাসওয়ার্ড ভুল।");
+$("out").onclick=()=>auth.signOut();
+$("add").onclick=()=>{const t=new Date($("start").value);if(!(t>new Date()))return $("msg").textContent="ভবিষ্যতের সময় দিন।";
+db.collection("matches").add({mode:$("mode").value,start:firebase.firestore.Timestamp.fromDate(t),filled:0}).then(()=>$("msg").textContent="ম্যাচ যোগ হয়েছে।",err)};
+auth.onAuthStateChanged(async u=>{stops.forEach(f=>f());stops=[];$("panel").hidden=true;$("box").hidden=false;$("list").textContent=$("ml").textContent="";if(!u)return;
+let ok=false;try{ok=(await db.collection("admins").doc(u.uid).get()).exists}catch(e){}
+if(!ok){$("msg").textContent="এই অ্যাকাউন্ট অ্যাডমিন নয়।";return auth.signOut()}
+$("panel").hidden=false;$("box").hidden=true;$("msg").textContent="";
+stops.push(db.collection("matches").orderBy("start").onSnapshot(q=>{$("ml").textContent="";q.forEach(d=>{const x=d.data(),c=el("article",x.mode+" · "+x.start.toDate().toLocaleString()+" · "+x.filled+"/48"),id=el("input"),pw=el("input"),save=el("button","Room ID পাঠান"),del=el("button","মুছুন");
+id.placeholder="Room ID";pw.placeholder="Password";
+db.collection("rooms").doc(d.id).get().then(r=>{if(r.exists){id.value=r.data().roomId;pw.value=r.data().pass}},err);
+save.onclick=()=>db.collection("rooms").doc(d.id).set({roomId:id.value.trim(),pass:pw.value.trim()}).then(()=>$("msg").textContent="Room ID সেভ হয়েছে।",err);
+del.onclick=()=>{if(!del.dataset.ok){del.dataset.ok=1;del.textContent="নিশ্চিত? আবার চাপুন";return}d.ref.delete().catch(err)};
+c.append(id,pw,save," ",del);$("ml").append(c)})},err));
+stops.push(db.collection("requests").where("status","==","pending").onSnapshot(q=>{$("list").textContent="";if(q.empty)$("list").textContent="কোনো অপেক্ষমাণ রিকোয়েস্ট নেই।";
+q.forEach(d=>{const x=d.data(),c=el("article",[x.type==="dep"?"ডিপোজিট":"উইথড্র","৳"+x.amount+" · "+x.method,x.name+" · "+x.phone,x.type==="dep"?"TrxID: "+x.trx:"পাঠাতে হবে: "+x.number].join("\n")+"\n");
+for(const [l,ok] of [["Approve",true],["Reject",false]]){const b=el("button",l);b.onclick=()=>decide(d.ref,ok);c.append(b," ")}$("list").append(c)})},err))});
+function decide(ref,ok){db.runTransaction(async t=>{
+const r=(await t.get(ref)).data();if(r.status!=="pending")return;
+if(ok){const u=db.collection("users").doc(r.uid),bal=(await t.get(u)).data().bal+(r.type==="dep"?r.amount:-r.amount);
+if(bal<0)throw new Error("ব্যালেন্স যথেষ্ট নয়।");t.update(u,{bal})}
+t.update(ref,{status:ok?"approved":"rejected"})}).catch(e=>$("msg").textContent=e.message)}
+</script></body></html>

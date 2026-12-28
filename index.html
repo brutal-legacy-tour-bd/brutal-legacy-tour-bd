@@ -1,1 +1,347 @@
+<!doctype html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Brutal Legacy Tour BD App Demo</title>
+<meta name="claude:search" content="An English demo of the Brutal Legacy Tour BD Free Fire tournament app with sign up, login, match modes, match times and filled slots. Yellow hazard stripe esports style.">
+<style>
+:root{--bg:#eef0f3;--card:#fff;--ink:#101826;--mute:#4c586b;--line:#c9d0da;--hot:#c4222a;--gold:#ffc21a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1828;--card:#18233a;--ink:#eef0f3;--mute:#a9b4c8;--line:#2d3b58;--hot:#ff5a5f}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1828;--card:#18233a;--ink:#eef0f3;--mute:#a9b4c8;--line:#2d3b58;--hot:#ff5a5f}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+.stripe{height:12px;background:repeating-linear-gradient(-45deg,var(--gold) 0 16px,#101826 16px 32px)}
+main{max-width:28rem;margin:auto;padding:1.5rem 1.25rem}
+h1{font:900 2rem/1 sans-serif;text-transform:uppercase;margin-bottom:1.25rem}
+h2{margin-bottom:.75rem}
+label{display:block;color:var(--mute);margin-bottom:.75rem}
+input{width:100%;padding:.75rem;margin-top:.25rem;background:var(--card);color:var(--ink);border:1px solid var(--line);font-size:1rem}
+button{width:100%;padding:.85rem;border:0;background:var(--gold);color:#101826;font-weight:700;font-size:1rem;cursor:pointer}
+button.alt{background:none;color:var(--ink);text-decoration:underline;margin-top:.5rem}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--hot)}
+.err{color:var(--hot);min-height:1.6em}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.modes button{min-height:4.5rem}
+article{background:var(--card);border-left:5px solid var(--gold);padding:1rem;margin-bottom:.75rem}
+article p{color:var(--mute)}
+progress{width:100%;accent-color:var(--gold);margin:.4rem 0}
+.top{display:flex;align-items:center;gap:.6rem;margin-bottom:.8rem}.top div{flex:1;line-height:1.3}
+.pill{border:2px solid var(--gold);border-radius:99px;padding:.35rem .8rem;font-weight:700}
+.top button,.chips button,nav button{width:auto}
+.banner{background:repeating-linear-gradient(-45deg,#101826 0 24px,#18233a 24px 48px);color:#ffc21a;border-radius:12px;padding:2rem 1rem;font:900 1.6rem/1.2 sans-serif;text-align:center}
+.box{border:1px solid var(--gold);border-radius:12px;padding:.7rem 1rem;margin:.7rem 0;display:flex;justify-content:space-between;align-items:center;gap:.5rem}.box button{width:auto;border-radius:99px}
+.modes button{padding:0;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;overflow:hidden;text-align:left}
+.art{display:grid;place-items:center;height:6.5rem;background:linear-gradient(135deg,#7a1218,#101826);color:#ffc21a;font:900 1.7rem sans-serif;text-align:center}
+.modes b,.modes small{display:block;padding:0 .6rem}.modes small{color:var(--mute);padding-bottom:.5rem}
+.chips{display:flex;gap:.5rem;overflow-x:auto;margin-bottom:.8rem;padding:3px}.chips button{white-space:nowrap;border-radius:99px;background:var(--card);color:var(--ink)}.chips button.on{background:var(--gold);color:#101826}
+.three{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:.4rem;margin-top:.5rem}
+.menu button{background:var(--card);color:var(--ink);text-align:left;border-bottom:1px solid var(--line)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:0 0 env(safe-area-inset-bottom,0)}
+nav button{flex:1;background:none;color:var(--mute);font-size:.8rem;padding:.8rem .1rem}nav button.on{color:var(--ink);box-shadow:inset 0 3px var(--gold)}
+main{padding-bottom:5rem}
+[hidden]{display:none!important}
+.card{border:1px solid var(--line);border-radius:12px;padding:1rem;margin-bottom:.8rem;color:#fff;text-align:center}
+.bal{background:linear-gradient(135deg,#182338,#0b6a9e)}.bal small{display:block;text-align:right;letter-spacing:.2em}.bal strong{display:block;font-size:2.4rem;margin:.3rem 0 1rem}
+.lim{background:linear-gradient(135deg,#18324a,#0f7470);text-align:left}.lim .three p{background:#ffffff1f;border-radius:10px;padding:.5rem;text-align:center}.lim .three b{display:block;font-size:1.6rem}
+h3{margin:1rem 0 .5rem}
+.pay{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}.pay button{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:10px}.pay button.on{border-color:var(--gold)}.pay i{display:grid;place-items:center;width:2.6rem;height:2.6rem;margin:0 auto .4rem;border-radius:8px;color:#fff;font:900 1.4rem sans-serif}
+#withdraw input{border-radius:10px;padding:1rem;margin-top:.7rem}
+#send{background:linear-gradient(90deg,#ffc21a,#17d6a8,#05a8c8);border-radius:10px}
+.steps{display:flex;justify-content:space-between;margin-bottom:1rem}.steps span{padding:.3rem .8rem;border-radius:99px;background:var(--card);color:var(--mute);font-weight:700}.steps span.on{background:var(--gold);color:#101826}
+#damt{background:none;border:0;color:#fff;text-align:center;font-size:3.5rem;font-weight:900}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;margin:.8rem 0}.quick button{padding:.5rem 0;background:#ffffff1f;color:#fff;border-radius:10px}
+.grad{background:linear-gradient(90deg,#ffc21a,#17d6a8,#05a8c8);border-radius:12px}
+.dsum{text-align:left}.dsum strong{color:var(--gold);margin:0}
+.pay.two{grid-template-columns:1fr 1fr}.pay small{display:block;color:var(--mute)}
+</style><link rel="manifest" href="manifest.json" crossorigin="use-credentials">
+<meta name="theme-color" content="#101826">
+</head><body>
+<div class="stripe"></div>
+<main>
+<h1>Brutal Legacy<br>Tour BD</h1>
+<button id="goback" hidden style="width:auto;padding:.5rem 1rem;margin-bottom:.8rem">← Back</button>
+<section id="signup">
+<h2>Create account</h2>
+<label>Username<input id="name" autocomplete="off"></label>
+<label>Phone number<input id="phone" type="tel" autocomplete="off"></label>
+<label>Email<input id="email" type="email" autocomplete="off"></label>
+<label>Password (demo, don’t use a real one)<input id="pass" type="password" autocomplete="new-password"></label>
+<p class="err" id="e1" role="alert"></p>
+<button id="make">Sign up</button>
+<button class="alt" id="toLogin">Already have an account? Log in</button>
+</section>
+<section id="login" hidden>
+<h2>Log in</h2>
+<label>Email<input id="lemail" type="email"></label>
+<label>Password<input id="lpass" type="password"></label>
+<p class="err" id="e2" role="alert"></p>
+<button id="enter">Log in</button>
+<button class="alt" id="toForgot">Forgot password?</button>
+<button class="alt" id="toSignup">Create a new account</button>
+</section>
+<section id="forgot" hidden>
+<h2>Reset password</h2>
+<label>Your email<input id="femail" type="email"></label>
+<p class="err" id="e3" role="alert"></p>
+<button id="reset">Send reset link</button>
+<button class="alt" id="toBack">Back to login</button>
+</section>
+<section id="home" hidden>
+<div class="top"><div><small id="hello"></small><br><b>Brutal Legacy ID: #100001</b></div><button class="pill alt" id="bell">🔔</button><span class="pill tk">৳ 0</span></div>
+<div class="banner">Brutal Legacy<br>Tournament</div>
+<div class="box"><span>🎧 Need help?<br><small>24/7 support</small></span><a href="https://t.me/+o8T1d8T5HjJiMzhl" target="_blank" rel="noopener" style="background:var(--gold);color:#101826;font-weight:700;border-radius:99px;padding:.6rem 1rem;text-decoration:none;white-space:nowrap">Contact</a></div>
+<div class="box">📢 Notice: this is a demo. No money is transferred.</div>
+<h2>FREE FIRE</h2>
+<div class="modes" id="modes"></div>
+</section>
+<section id="mine" hidden><h2>My Matches</h2><div id="mylist"></div></section>
+<section id="results" hidden><h2>Results</h2><div class="chips" id="chips"></div><div id="rlist"></div></section>
+<section id="profile" hidden>
+<article style="text-align:center"><h2 id="pname"></h2><div class="three"><p><b id="played">0</b><br>Matches played</p><p><b class="tk">৳ 0</b><br>Balance</p><p><b>0</b><br>Won</p></div></article>
+<div class="menu" id="menu"></div><p class="err" id="note" role="status"></p>
+<button id="out">Log out</button>
+</section>
+<section id="wallet" hidden>
+<h2>Wallet</h2>
+<article style="text-align:center"><p>Winnings</p><h2 class="tk">৳ 0</h2></article>
+<div class="three" style="grid-template-columns:1fr 1fr"><button id="dep">Deposit</button><button id="wd">Withdraw</button></div>
+<button class="alt" id="yt">▶ Rules (YouTube)</button>
+<p class="err" id="wnote" role="status"></p>
+</section>
+<section id="withdraw" hidden>
+<h2>Withdraw Money</h2>
+<div class="card bal"><small>Brutal Legacy</small><p>Available Balance</p><strong id="wbal">BDT 0</strong><small>WALLET</small></div>
+<div class="card lim"><b>ⓘ আজকের উইথড্র লিমিট</b><p id="ltext"></p>
+<div class="three"><p><b id="left">1</b>বাকি</p><p><b id="used">0</b>ব্যবহৃত</p><p><b>1</b>প্রতিদিন</p></div>
+<p>সর্বনিম্ন ৳100 · সর্বোচ্চ ৳300</p></div>
+<h3>Select Payment Method</h3>
+<div class="pay" id="methods"><button data-m="bKash"><i style="background:#d81b72">b</i>bKash</button><button data-m="Nagad"><i style="background:#e4631b">N</i>Nagad</button><button data-m="Rocket"><i style="background:#80308f">R</i>Rocket</button></div>
+<h3>Withdrawal Details</h3>
+<input id="wnum" type="tel" inputmode="numeric" maxlength="11" placeholder="Mobile Number" aria-label="Mobile Number">
+<input id="amt" type="number" inputmode="numeric" min="100" max="300" placeholder="Amount to Withdraw" aria-label="Amount to Withdraw">
+<p class="err" id="wmsg" role="status"></p>
+<button id="send">Request Withdrawal</button>
+</section>
+<section id="deposit" hidden>
+<h2>Payment</h2>
+<div class="steps"><span>১ পরিমাণ</span><span>২ মেথড</span><span>৩ পেমেন্ট</span></div>
+<div id="s1" class="card bal"><p>কত টাকা যোগ করবেন?</p>
+<input id="damt" type="number" inputmode="numeric" min="10" max="5000" placeholder="0" aria-label="টাকার পরিমাণ">
+<p>সর্বনিম্ন ৳10 · সর্বোচ্চ ৳5000</p>
+<div class="quick" id="quick"><button>৳100</button><button>৳200</button><button>৳500</button><button>৳1000</button></div>
+<p id="derr" role="alert"></p><button id="next" class="grad">পেমেন্ট মেথড দেখুন</button></div>
+<div id="s2" hidden><div class="card bal dsum"><p><b id="dname"></b><br>ডিপোজিটের পরিমাণ</p><strong id="dshow"></strong><p id="inv"></p></div>
+<button class="alt" id="change">পরিমাণ পরিবর্তন করুন</button>
+<h3>Mobile Banking</h3>
+<div class="pay two" id="dm"><button data-m="bKash"><i style="background:#d81b72">b</i>bKash</button><button data-m="Nagad"><i style="background:#e4631b">N</i>Nagad</button><button data-m="Rocket"><i style="background:#80308f">R</i>Rocket</button><button data-m="Upay"><i style="background:#0756a5">U</i>Upay</button></div>
+<p class="box">✓ Send Money করুন: 01924812381, তারপর TrxID জমা দিন</p>
+<button class="alt" id="warn">⚠ ডিপোজিটের গুরুত্বপূর্ণ সতর্কতা দেখুন</button><p id="wtext" hidden>শুধু 01924812381 নম্বরে টাকা পাঠান। কাউকে আপনার PIN বা OTP দেবেন না।</p></div>
+<div id="s3" hidden class="card bal"><p id="pinfo"></p><p id="pmsg" role="status"></p><input id="trx" maxlength="20" placeholder="Transaction ID (TrxID)" aria-label="Transaction ID" autocomplete="off"><p>টাকা পাঠানোর পর পাওয়া TrxID দিন</p><button id="pay" class="grad">অনুমোদনের জন্য জমা দিন</button><button class="alt" id="again" style="color:#fff">মেথড পরিবর্তন করুন</button></div>
+</section>
+<section id="matches" hidden>
+<h2 id="mode"></h2>
+<div id="list"></div>
+<button class="alt" id="back">See all modes</button>
+</section>
+<section id="detail" hidden>
+<h2 id="dtitle"></h2>
+<article><p id="dinfo"></p></article>
+<article><h3>Rules (sample)</h3><p>No hacks or scripts.<br>Join the room 5 minutes early.<br>Don’t share the room ID.</p></article>
+<article><h3>Room ID and password</h3><p id="room"></p></article>
+<button class="alt" id="toList">Back to match list</button>
+</section>
+</main>
+<nav id="nav" hidden></nav>
+<p class="err" id="toast" role="status" style="position:fixed;left:1rem;right:1rem;bottom:4.5rem;background:var(--card);text-align:center;min-height:0"></p>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let user=null,current="";
+const ids=["signup","login","forgot","home","mine","results","profile","wallet","matches","detail","withdraw","deposit"];
+const tabs=[["home","🎮 Play"],["mine","📋 My Matches"],["deposit","💰 Top Up"],["results","📊 Results"],["profile","👤 Profile"]];
+function say(t){$("toast").textContent=t;setTimeout(()=>$("toast").textContent="",2500)}
+const parent={login:"signup",forgot:"login",mine:"home",results:"home",profile:"home",wallet:"profile",withdraw:"wallet",deposit:"wallet",matches:"home",detail:"matches"};
+let pending=0,screen="",logged=false,method="";
+function show(id,push=true){if(!logged&&ids.indexOf(id)>=3)id="login";const moved=id!==screen;if(push&&moved&&screen)history.pushState({s:id},"");screen=id;$("goback").hidden=!parent[id];$("goback").onclick=()=>show(parent[id]);ids.forEach(s=>$(s).hidden=s!==id);$("nav").hidden=ids.indexOf(id)<3;[...$("nav").children].forEach(n=>n.className=n.dataset.t===id?"on":"");if(id==="withdraw")limit();if(moved)scrollTo(0,0)}
+function limit(){const u=user.lastWd===new Date().toDateString()?1:0;$("left").textContent=1-u;$("used").textContent=u;$("ltext").textContent=u?"আজকের লিমিট শেষ। কাল আবার চেষ্টা করুন।":"আজ আপনি আরও 1 বার উইথড্র করতে পারবেন"}
+addEventListener("popstate",e=>show(e.state?e.state.s:logged?"home":"signup",false));
+function sync(){const j=user.joined||(user.joined=[]);modes.forEach(m=>m.list.forEach(x=>{if(x.base===undefined)x.base=x.filled;x.joined=j.includes(m.name+"|"+x.time);x.filled=x.base+(x.joined?1:0)}))}
+function money(){const v=user.bal||0;document.querySelectorAll(".tk").forEach(e=>e.textContent="৳ "+v);$("wbal").textContent="BDT "+v}
+function home(){logged=true;sync();money();$("hello").textContent="Welcome, "+user.name;show("home")}
+$("make").onclick=async()=>{
+const u={name:$("name").value.trim(),email:$("email").value.trim().toLowerCase(),phone:$("phone").value.trim(),pass:$("pass").value};
+const e=!u.name?"Enter a username.":!/^01\d{9}$/.test(u.phone)?"Enter an 11-digit phone number (01...).":!/^\S+@\S+\.\S+$/.test(u.email)?"Enter a valid email.":u.pass.length<6?"Use at least 6 characters for the password.":"";
+$("e1").textContent=e;if(!e){u.pass=await hash(u.pass);user=u;save(true);$("pass").value="";home()}
+};
+$("enter").onclick=async()=>{
+if(user&&$("lemail").value.trim().toLowerCase()===user.email&&(await hash($("lpass").value))===user.pass){$("e2").textContent="";save(true);$("lpass").value="";home()}
+else $("e2").textContent="Email or password doesn’t match.";
+};
+$("toLogin").onclick=()=>show("login");
+$("toForgot").onclick=()=>{$("femail").value=$("lemail").value;$("e3").textContent="";show("forgot")};
+$("toBack").onclick=()=>show("login");
+$("reset").onclick=()=>{$("e3").textContent=/^\S+@\S+\.\S+$/.test($("femail").value.trim())?"This is a demo, so no email was sent. The real app will email a reset link.":"Enter a valid email."};
+$("toSignup").onclick=()=>show("signup");
+$("out").onclick=()=>{save(false);logged=false;$("lpass").value="";$("note").textContent="";show("login")};
+$("back").onclick=()=>show("home");
+$("toList").onclick=()=>show("matches");
+// name, total slots (times and filled slots are samples)
+const modes=[["BR Duo",48],["BR Solo",48],["BR Squad Survival",48],["1 Tap Lone Wolf",2],["Lone Wolf",2],["Lost to Win",2],["Clash Squad",8],["CS 2 vs 2 Custom",4],["CS 1 Tap",8],["Special Match",48],["Free Match",48]]
+.map(([name,total])=>({name,total,list:[["4:00 PM",total>>1],["9:00 PM",total-1]].map(([time,filled])=>({time,filled,joined:false}))}));
+function open(m){
+$("mode").textContent=m.name;$("list").textContent="";
+m.list.forEach(x=>{
+const full=x.filled>=m.total,a=document.createElement("article");
+a.innerHTML=`<h3>Time: ${x.time}</h3><p>Slots filled ${x.filled}/${m.total}</p><p>${m.name==="Free Match"?"Entry free":"Entry fee ৳10"} · Prize ৳460 (sample)</p><progress max="${m.total}" value="${x.filled}"></progress><button>${x.joined?"Joined":full?"Slots full":"Join match"}</button>`;
+const b=a.querySelector("button");b.disabled=x.joined||full;
+b.onclick=()=>{if(!b.dataset.ok){b.dataset.ok=1;b.textContent=m.name==="Free Match"?"Confirm join":"Confirm join (৳10)";return}
+user.joined.push(m.name+"|"+x.time);save(true);sync();open(m)};
+const more=document.createElement("button");more.className="alt";more.textContent="View details";
+more.onclick=()=>{
+$("dtitle").textContent=m.name;
+$("dinfo").textContent="Time: "+x.time+".  Map: Bermuda (sample). Slots: "+x.filled+"/"+m.total;
+$("room").textContent=x.joined?"It will appear here before the match starts. ":"Join the match to see it here.";
+show("detail");
+};
+a.append(more);
+$("list").append(a);
+});
+show("matches");
+}
+const el=(tag,html)=>{const e=document.createElement(tag);e.innerHTML=html;return e};
+modes.forEach(m=>{const b=el("button",`<span class="art">${m.name}</span><b>${m.name}</b><small>${m.list.length} matches</small>`);b.onclick=()=>open(m);$("modes").append(b);
+const c=el("button",m.name);c.onclick=()=>result(m,c);$("chips").append(c)});
+function result(m,c){[...$("chips").children].forEach(x=>x.className=x===c?"on":"");
+$("rlist").innerHTML=`<article><h3>${m.name} #1001 (sample)</h3><p>Yesterday 9:00 PM, Bermuda, Mobile</p><div class="three"><p>Win prize<br><b>৳ 405</b></p><p>Per kill<br><b>৳ 6</b></p><p>Entry fee<br><b>৳ 10</b></p></div></article>`}
+result(modes[0],$("chips").children[0]);
+function mine(){const j=modes.flatMap(m=>m.list.filter(x=>x.joined).map(x=>`<article><h3>${m.name}</h3><p>Time: ${x.time}</p></article>`));$("mylist").innerHTML=j.join("")||"<p>You haven’t joined a match yet. Pick one from Play.</p>";return j.length}
+tabs.forEach(([t,label])=>{const b=el("button",label);b.dataset.t=t;b.onclick=()=>{if(t==="deposit")return openDep();if(t==="mine")mine();if(t==="profile"){$("pname").textContent=user.name;$("played").textContent=mine()}show(t)};$("nav").append(b)});
+["👛 Wallet","💸 Withdraw","🪪 My Profile","🌙 Change theme","📖 All Rules","🏆 Top Players"].forEach((t,i)=>{const b=el("button",t);b.onclick=()=>{if(i<2){$("wnote").textContent="";$("wmsg").textContent="";return show(i?"withdraw":"wallet")}const r=document.documentElement;if(i===3){r.dataset.theme=r.dataset.theme==="dark"?"light":"dark";try{localStorage.setItem("blt-theme",r.dataset.theme)}catch(e){}return}
+$("note").textContent=i===2?`${user.name}, ${user.phone}, ${user.email}`:i===4?"No hacks. Join the room early. Don’t share the room ID.":"This isn’t available yet."};$("menu").append(b)});
+$("dep").onclick=()=>openDep();
+function step(n){[1,2,3].forEach(i=>$("s"+i).hidden=i!==n);[...document.querySelector(".steps").children].forEach((e,i)=>e.className=i===n-1?"on":"")}
+function openDep(){$("damt").value="";$("derr").textContent="";$("wtext").hidden=true;step(1);show("deposit")}
+[...$("quick").children].forEach(b=>b.onclick=()=>$("damt").value=b.textContent.slice(1));
+$("next").onclick=()=>{const v=Number($("damt").value);if(!Number.isInteger(v)||v<10||v>5000){$("derr").textContent="৳10 থেকে ৳5000-এর মধ্যে পরিমাণ দিন।";return}
+$("derr").textContent="";$("dname").textContent=user.name;$("dshow").textContent=v+" BDT";pending=v;$("inv").textContent="Invoice: "+Date.now();step(2)};
+$("change").onclick=()=>step(1);$("again").onclick=()=>step(2);
+$("warn").onclick=()=>$("wtext").hidden=!$("wtext").hidden;
+[...$("dm").children].forEach(b=>b.onclick=()=>{$("pinfo").textContent=b.dataset.m+" · "+$("dshow").textContent;$("pmsg").textContent="Send Money: 01924812381";$("pay").hidden=false;$("trx").value="";$("again").hidden=false;step(3)});
+$("pay").onclick=()=>{if(!pending)return;const t=$("trx").value.trim().toUpperCase(),used=user.used||(user.used=[]);
+const bad=!t?"Transaction ID দিন।":!/^TEST\d{5}$/.test(t)?"Transaction ID মিলছে না। টাকা যোগ হয়নি।":used.includes(t)?"এই Transaction ID আগে ব্যবহার হয়েছে।":"";
+if(bad){$("pmsg").textContent=bad;return}used.push(t);user.bal=(user.bal||0)+pending;save(true);money();$("pmsg").textContent=`৳${pending} ডেমো ব্যালেন্সে যোগ হয়েছে। এখন ব্যালেন্স ৳${user.bal}।`;pending=0;$("pay").hidden=true;$("again").hidden=true};
+$("wd").onclick=()=>{$("wmsg").textContent="";show("withdraw")};
+[...$("methods").children].forEach(c=>c.onclick=()=>{method=c.dataset.m;[...$("methods").children].forEach(x=>x.className=x===c?"on":"")});
+$("send").onclick=()=>{const n=$("wnum").value.trim(),v=Number($("amt").value),today=new Date().toDateString();
+const err=user.lastWd===today?"You’ve already withdrawn today. Try again tomorrow.":!method?"Choose bKash, Nagad or Rocket.":!/^01\d{9}$/.test(n)?"Enter an 11-digit wallet number (01...).":!Number.isInteger(v)||v<100?"The minimum is ৳100.":v>300?"The maximum is ৳300.":v>(user.bal||0)?"Not enough balance.":"";
+if(err){$("wmsg").textContent=err;return}
+user.lastWd=today;user.bal-=v;save(true);money();limit();$("amt").value="";$("wmsg").textContent=`Demo request: ৳${v} to ${method} ${n}. Taken from your demo balance. No real money was sent.`};
+document.querySelectorAll("section input").forEach(i=>i.onkeydown=e=>{if(e.key==="Enter")i.closest("section").querySelector("#make,#enter,#reset,#send,#next,#pay").click()});
+$("trx").onkeydown=e=>{if(e.key==="Enter")$("pay").click()};
+try{const t=localStorage.getItem("blt-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}
+$("yt").onclick=()=>$("wnote").textContent="The YouTube video link hasn’t been added yet.";
+$("bell").onclick=()=>say("No new notifications.");
 
+async function hash(s){return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)))).join(",")}
+function save(on){try{localStorage.setItem("blt",JSON.stringify({user,on}))}catch(e){}}
+show("login");history.replaceState({s:screen},"");
+</script><script src="firebase-config.js"></script>
+<script>
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(),db=firebase.firestore();
+const day=()=>{const d=new Date(Date.now()+216e5);return d.getUTCFullYear()+"-"+(d.getUTCMonth()+1)+"-"+d.getUTCDate()};
+let stops=[];
+const list=document.createElement("div");$("wallet").append(list);
+$("pay").textContent="অনুমোদনের জন্য জমা দিন";
+auth.onAuthStateChanged(async a=>{
+stops.forEach(f=>f());stops=[];list.textContent="";
+if(!a){user=null;logged=false;show("login");return}
+const ref=db.collection("users").doc(a.uid);
+let old={};try{old=JSON.parse(localStorage.getItem("blt")).user||{}}catch(e){}
+user={name:"",email:a.email,phone:"",bal:0,joined:old.email===a.email?old.joined:[]};
+let first=true;
+stops.push(ref.onSnapshot(d=>{if(!d.exists)return;Object.assign(user,d.data());money();if(first){first=false;home()}}));
+stops.push(db.collection("requests").where("uid","==",a.uid).onSnapshot(q=>{
+list.textContent="";user.lastWd="";
+q.forEach(d=>{const x=d.data(),e=document.createElement("article");e.textContent=(x.type==="dep"?"ডিপোজিট ":"উইথড্র ")+"৳"+x.amount+" · "+x.status;list.append(e);if(d.id===a.uid+"_"+day())user.lastWd=new Date().toDateString()});
+if(!$("withdraw").hidden)limit()}));
+});
+$("make").onclick=async()=>{
+const name=$("name").value.trim(),phone=$("phone").value.trim();
+if(!name||!/^01\d{9}$/.test(phone)){$("e1").textContent="Enter a username and an 11-digit phone number.";return}
+try{const c=await auth.createUserWithEmailAndPassword($("email").value.trim(),$("pass").value);
+await db.collection("users").doc(c.user.uid).set({name,phone,email:c.user.email,bal:0});$("pass").value=""}catch(e){$("e1").textContent=e.message}};
+$("enter").onclick=()=>auth.signInWithEmailAndPassword($("lemail").value.trim(),$("lpass").value).then(()=>{$("e2").textContent="";$("lpass").value=""},()=>$("e2").textContent="Email or password doesn’t match.");
+$("reset").onclick=()=>auth.sendPasswordResetEmail($("femail").value.trim()).then(()=>$("e3").textContent="Reset link sent. Check your email.",e=>$("e3").textContent=e.message);
+$("out").onclick=()=>auth.signOut();
+function request(id,data){return db.collection("requests").doc(id).set({...data,uid:auth.currentUser.uid,name:user.name,phone:user.phone,status:"pending",at:firebase.firestore.FieldValue.serverTimestamp()})}
+$("pay").onclick=async()=>{
+const trx=$("trx").value.trim().toUpperCase(),amount=pending;
+if(!amount)return;
+if(!/^[A-Z0-9]{8,20}$/.test(trx)){$("pmsg").textContent="সঠিক TrxID দিন।";return}
+try{await request("dep_"+trx,{type:"dep",amount,trx,method:$("pinfo").textContent.split(" ")[0]});pending=0;$("pay").hidden=$("again").hidden=true;$("pmsg").textContent="জমা হয়েছে। অনুমোদন হলে ব্যালেন্সে যোগ হবে।"}
+catch(e){$("pmsg").textContent="জমা হয়নি। এই TrxID আগে ব্যবহার হয়ে থাকতে পারে।"}};
+$("send").onclick=async()=>{
+const number=$("wnum").value.trim(),amount=Number($("amt").value);
+if(!method||!/^01\d{9}$/.test(number)||!Number.isInteger(amount)||amount<100||amount>300||amount>user.bal){$("wmsg").textContent="মেথড, নম্বর আর পরিমাণ (৳100–300, ব্যালেন্সের মধ্যে) ঠিক করে দিন।";return}
+try{await request(auth.currentUser.uid+"_"+day(),{type:"wd",amount,method,number});$("amt").value="";$("wmsg").textContent="রিকোয়েস্ট জমা হয়েছে।"}
+catch(e){$("wmsg").textContent="জমা হয়নি। আজকের লিমিট শেষ হয়ে থাকতে পারে।"}};
+</script>
+<style>dialog{margin:auto;width:min(22rem,90vw);border:1px solid var(--line);border-radius:14px;padding:1.2rem;background:var(--card);color:var(--ink);text-align:center}dialog::backdrop{background:#000a}dialog p{margin:.3rem 0}</style>
+<dialog id="dlg"><h3 id="dh"></h3><div id="db"></div><button id="dx">বন্ধ করুন</button></dialog>
+<script>
+const BR=["BR Duo","BR Solo","BR Squad Survival","Special Match"];
+let matches=[],joins=[],mstops=[],cur=null;
+$("dx").onclick=()=>$("dlg").close();
+function pop(title,lines){$("dh").textContent=title;$("db").textContent="";lines.forEach(t=>{const p=document.createElement("p");p.textContent=t;$("db").append(p)});$("dlg").showModal()}
+const when=x=>x.start.toDate().toLocaleString("en-GB",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit",hour12:true});
+function tick(){document.querySelectorAll("[data-start]").forEach(e=>{const s=Math.floor((e.dataset.start-Date.now())/1000);e.textContent=s>0?"শুরু হতে বাকি "+Math.floor(s/3600)+"h "+Math.floor(s%3600/60)+"m "+s%60+"s":"ম্যাচ শুরু হয়ে গেছে"})}
+setInterval(tick,1000);
+function card(x){const a=document.createElement("article"),j=joins.includes(x.id),over=x.start.toMillis()<=Date.now(),full=x.filled>=48;
+a.innerHTML=`<h3></h3><p class="w"></p><div class="three"><p>Win prize<br><b>৳405</b></p><p>Per kill<br><b>৳6</b></p><p>Entry fee<br><b>৳10</b></p></div><progress max="48" value="${x.filled}"></progress><p>${x.filled}/48 জয়েন করেছে</p><p data-start="${x.start.toMillis()}"></p><button>${j?"Joined":over?"বন্ধ":full?"Slots full":"Join"}</button><button class="alt">Room Details</button><button class="alt">Prize Pool</button>`;
+a.querySelector("h3").textContent=x.mode;a.querySelector(".w").textContent=when(x);
+const [join,room,prize]=a.querySelectorAll("button");join.disabled=j||over||full;
+join.onclick=()=>{if(!join.dataset.ok){join.dataset.ok=1;join.textContent="Confirm (৳10)";return}join.disabled=true;doJoin(x)};
+room.onclick=async()=>{if(!joins.includes(x.id))return pop("রুমের তথ্য",["আপনি এই ম্যাচে জয়েন করেননি"]);
+try{const d=await db.collection("rooms").doc(x.id).get();pop("রুমের তথ্য",d.exists?["Room ID: "+d.data().roomId,"Password: "+d.data().pass]:["অ্যাডমিন এখনো Room ID দেয়নি।"])}catch(e){pop("রুমের তথ্য",["তথ্য আনা যায়নি।"])}};
+prize.onclick=()=>pop("Prize Pool",["👑 Winner: ৳50","🥈 2nd: ৳40","🥉 3rd: ৳30","🏅 4th: ৳20","🏅 5th: ৳10","🔥 Per kill: ৳6","🏆 Total Prize Pool: ৳405"]);
+return a}
+async function doJoin(x){const uid=auth.currentUser.uid,id=x.id+"_"+uid;
+if((user.bal||0)<10){pop("ব্যালেন্স কম",["জয়েন করতে ৳10 লাগবে।"]);return paint()}
+try{await db.runTransaction(async t=>{const u=db.collection("users").doc(uid),m=db.collection("matches").doc(x.id);
+const bal=(await t.get(u)).data().bal,n=(await t.get(m)).data().filled;
+t.update(u,{bal:bal-10,lastJoin:id});t.update(m,{filled:n+1});
+t.set(db.collection("joins").doc(id),{uid,match:x.id,name:user.name,phone:user.phone})})}
+catch(e){pop("জয়েন হয়নি",["আবার চেষ্টা করুন।"]);paint()}}
+function paint(){if(!cur)return;$("mode").textContent=cur;$("list").textContent="";const l=matches.filter(x=>x.mode===cur);l.forEach(x=>$("list").append(card(x)));if(!l.length)$("list").textContent=BR.includes(cur)?"এখন কোনো ম্যাচ নেই।":"এই মোড শীঘ্রই আসছে।";tick()}
+open=m=>{cur=m.name;paint();show("matches")};
+mine=()=>{const l=matches.filter(x=>joins.includes(x.id));$("mylist").textContent="";l.forEach(x=>$("mylist").append(card(x)));if(!l.length)$("mylist").textContent="আপনি এখনো কোনো ম্যাচে জয়েন করেননি।";tick();return l.length};
+function refresh(){[...$("modes").children].forEach((b,i)=>b.querySelector("small").textContent=matches.filter(x=>x.mode===modes[i].name).length+" matches");paint();if(!$("mine").hidden)mine()}
+auth.onAuthStateChanged(a=>{mstops.forEach(f=>f());mstops=[];matches=[];joins=[];if(!a)return;
+const fail=()=>pop("সমস্যা",["ম্যাচ লোড হয়নি।"]);
+mstops.push(db.collection("matches").orderBy("start").onSnapshot(q=>{matches=q.docs.map(d=>({id:d.id,...d.data()}));refresh()},fail));
+mstops.push(db.collection("joins").where("uid","==",a.uid).onSnapshot(q=>{joins=q.docs.map(d=>d.data().match);refresh()},fail))});
+</script>
+<div id="land" hidden style="position:fixed;inset:0;z-index:50;overflow:auto;background:var(--bg)">
+<div class="stripe"></div><div style="max-width:28rem;margin:auto;padding:1.5rem 1.25rem">
+<h1 style="font-size:3.5rem">Brutal<br>Legacy<br>Tour BD</h1>
+<p><b>টুর্নামেন্ট অ্যাপ</b><br>এটি Free Fire টুর্নামেন্টের অ্যাপ। (পরীক্ষামূলক সংস্করণ)</p>
+<button id="get" style="margin:1.2rem 0;padding:1.3rem;font-size:1.2rem;clip-path:polygon(1rem 0,100% 0,100% 75%,calc(100% - 1rem) 100%,0 100%,0 1rem)">অ্যাপ ডাউনলোড করুন</button>
+<p class="err" id="gmsg" role="status"></p>
+<h2>ডাউনলোড করার নিয়ম</h2>
+<article>১. "অ্যাপ ডাউনলোড করুন" বাটনে চাপ দিন।</article>
+<article>২. ফোনে Install লেখা এলে Install চাপুন।</article>
+<article>৩. হোম স্ক্রিনের আইকন থেকে অ্যাপ খুলে লগইন করুন।</article>
+<button class="alt" id="web">ব্রাউজারেই ব্যবহার করুন</button></div></div>
+<script>
+let ask=null;
+const inApp=matchMedia("(display-mode: standalone)").matches||location.search.includes("app=1");
+document.getElementById("land").hidden=inApp;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();ask=e});
+document.getElementById("get").onclick=()=>{if(ask){ask.prompt();ask=null}else document.getElementById("gmsg").textContent="Chrome-এর ⋮ চাপুন, তারপর \"Add to Home screen\" বা \"Install app\" বেছে নিন।"};
+document.getElementById("web").onclick=()=>document.getElementById("land").hidden=true;
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body></html>
